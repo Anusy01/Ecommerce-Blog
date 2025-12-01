@@ -1,0 +1,1073 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>My Simple Blog </title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="A simple blog built with HTML, CSS, and JavaScript. Supports admin-only CRUD, likes, comments, search, filters, and pagination using localStorage." />
+  <meta name="keywords" content="blog, HTML, CSS, JavaScript, localStorage, web development project, CRUD, pagination" />
+  <meta name="author" content="Your Name" />
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: linear-gradient(120deg, #fdfbfb, #ebedee);
+      color: #1f2937;
+    }
+    a {
+      text-decoration: none;
+      color: inherit;
+    }
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 1rem;
+    }
+
+    /* ===== LOGIN PAGE ===== */
+    .login-wrapper {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+    .login-card {
+      max-width: 420px;
+      margin: 0 auto;
+      text-align: center;
+    }
+    .login-title {
+      font-size: 1.4rem;
+      font-weight: 700;
+      margin-bottom: 0.4rem;
+      color: #4338ca;
+    }
+    .login-subtitle {
+      font-size: 0.9rem;
+      color: #6b7280;
+      margin-bottom: 1rem;
+    }
+    .login-form-group {
+      text-align: left;
+      margin-bottom: 0.7rem;
+      font-size: 0.9rem;
+    }
+    .login-form-group label {
+      display: block;
+      margin-bottom: 0.2rem;
+    }
+    .login-form-group input {
+      width: 100%;
+      padding: 0.6rem 0.8rem;
+      border-radius: 0.6rem;
+      border: 2px solid #e5e7eb;
+      font-size: 0.9rem;
+      background: #f9fafb;
+    }
+    .login-form-group input:focus {
+      outline: none;
+      border-color: #6366f1;
+      box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.25);
+      background: white;
+    }
+    .btn-login {
+      margin-top: 0.6rem;
+      width: 100%;
+      background: linear-gradient(90deg, #6366f1, #8b5cf6);
+      border: none;
+      border-radius: 999px;
+      padding: 0.6rem 1.4rem;
+      color: white;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+    .btn-login:hover {
+      filter: brightness(1.05);
+    }
+    .login-hint {
+      margin-top: 0.6rem;
+      font-size: 0.8rem;
+      color: #9ca3af;
+    }
+    .error-text {
+      margin-top: 0.4rem;
+      font-size: 0.8rem;
+      color: #b91c1c;
+    }
+
+    /* ===== HEADER ===== */
+    header {
+      background: linear-gradient(90deg, #6366f1, #8b5cf6);
+      color: white;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
+    }
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 0.9rem 0;
+      flex-wrap: wrap;
+    }
+    .logo {
+      font-weight: 700;
+      font-size: 1.45rem;
+      letter-spacing: 0.03em;
+    }
+    nav a {
+      margin-left: 0.75rem;
+      padding: 0.35rem 0.8rem;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      color: #eef2ff;
+      transition: 0.2s ease;
+    }
+    nav a:hover {
+      background: rgba(255, 255, 255, 0.22);
+    }
+    nav a.active {
+      background: white;
+      color: #4338ca;
+      font-weight: 600;
+    }
+
+    /* ===== MAIN LAYOUT ===== */
+    main {
+      padding: 1.8rem 0 2.8rem;
+    }
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 2fr) minmax(0, 1.1fr);
+      gap: 1.6rem;
+    }
+
+    /* ===== CARDS ===== */
+    .card {
+      background: white;
+      border-radius: 1rem;
+      padding: 1.4rem;
+      box-shadow: 0 14px 35px rgba(17, 24, 39, 0.08);
+      border-top: 4px solid #6366f1;
+      transition: transform 0.15s ease;
+    }
+    .card:hover {
+      transform: translateY(-2px);
+    }
+    .card h2 {
+      margin-bottom: 0.9rem;
+      color: #4338ca;
+    }
+
+    /* ===== CONTROLS ===== */
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.8rem;
+      margin-bottom: 1.2rem;
+    }
+    .controls input,
+    .controls select {
+      padding: 0.6rem 0.9rem;
+      border-radius: 999px;
+      border: 2px solid #e5e7eb;
+      font-size: 0.9rem;
+      flex: 1;
+      min-width: 150px;
+      background: #f9fafb;
+    }
+    .controls input:focus,
+    .controls select:focus {
+      outline: none;
+      border-color: #6366f1;
+      box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.25);
+      background: white;
+    }
+
+    /* ===== POSTS ===== */
+    .posts-list {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+    .post-card {
+      background: linear-gradient(120deg, #eef2ff, #f5f3ff);
+      border-radius: 0.9rem;
+      padding: 1rem 1.2rem;
+      border-left: 5px solid #8b5cf6;
+      transition: 0.2s ease;
+    }
+    .post-card:hover {
+      background: linear-gradient(120deg, #e0e7ff, #ede9fe);
+    }
+    .post-title {
+      font-weight: 600;
+      font-size: 1.05rem;
+      margin-bottom: 0.2rem;
+    }
+    .post-meta {
+      font-size: 0.8rem;
+      color: #6b7280;
+      margin-bottom: 0.4rem;
+    }
+    .post-excerpt {
+      font-size: 0.93rem;
+      color: #374151;
+    }
+    .tags {
+      margin-top: 0.5rem;
+    }
+    .tag-pill {
+      display: inline-block;
+      padding: 0.15rem 0.55rem;
+      border-radius: 999px;
+      background: #ede9fe;
+      color: #4338ca;
+      font-size: 0.75rem;
+      margin-right: 0.3rem;
+      border: 1px solid #c7d2fe;
+    }
+
+    /* ===== SIDEBAR ===== */
+    .sidebar .card {
+      margin-bottom: 1.4rem;
+    }
+    .sidebar p {
+      font-size: 0.95rem;
+      color: #4b5563;
+    }
+    .sidebar ul {
+      margin-left: 1.1rem;
+      margin-top: 0.6rem;
+      color: #4b5563;
+      font-size: 0.9rem;
+    }
+
+    /* ===== FORM ===== */
+    .form-group {
+      margin-bottom: 0.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+      font-size: 0.9rem;
+    }
+    .form-group input,
+    .form-group textarea {
+      padding: 0.65rem 0.8rem;
+      border-radius: 0.6rem;
+      border: 2px solid #e5e7eb;
+      font-size: 0.9rem;
+      background: #f9fafb;
+    }
+    .form-group input:focus,
+    .form-group textarea:focus {
+      outline: none;
+      border-color: #8b5cf6;
+      box-shadow: 0 0 0 2px rgba(139, 92, 246, 0.25);
+      background: white;
+    }
+    .btn-primary {
+      background: linear-gradient(90deg, #6366f1, #8b5cf6);
+      border: none;
+      border-radius: 999px;
+      padding: 0.6rem 1.4rem;
+      color: white;
+      font-size: 0.9rem;
+      cursor: pointer;
+      margin-top: 0.4rem;
+    }
+    .btn-primary:hover {
+      filter: brightness(1.08);
+    }
+
+    /* ===== POST HEADER + ACTION BUTTONS ===== */
+    .post-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0.5rem;
+    }
+    .post-actions {
+      display: flex;
+      gap: 0.35rem;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+    .btn-edit,
+    .btn-delete,
+    .btn-like,
+    .btn-comment {
+      border: none;
+      border-radius: 999px;
+      padding: 0.25rem 0.7rem;
+      font-size: 0.75rem;
+      cursor: pointer;
+      transition: 0.2s ease;
+      white-space: nowrap;
+    }
+    .btn-edit {
+      background: #dbeafe;
+      color: #1d4ed8;
+    }
+    .btn-edit:hover {
+      background: #bfdbfe;
+    }
+    .btn-delete {
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+    .btn-delete:hover {
+      background: #fecaca;
+    }
+    .btn-like {
+      background: #fef3c7;
+      color: #92400e;
+    }
+    .btn-like:hover {
+      background: #fde68a;
+    }
+    .btn-comment {
+      background: #dcfce7;
+      color: #166534;
+    }
+    .btn-comment:hover {
+      background: #bbf7d0;
+    }
+
+    .post-footer {
+      margin-top: 0.6rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      color: #6b7280;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+
+    /* ===== COMMENTS ===== */
+    .comments-section {
+      margin-top: 0.7rem;
+      background: rgba(255, 255, 255, 0.7);
+      border-radius: 0.7rem;
+      padding: 0.6rem 0.7rem;
+      border: 1px solid #e5e7eb;
+      display: none;
+    }
+    .comments-section.open {
+      display: block;
+    }
+    .comments-title {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #4b5563;
+      margin-bottom: 0.3rem;
+    }
+    .comments-list {
+      list-style: none;
+      margin-bottom: 0.4rem;
+      max-height: 120px;
+      overflow-y: auto;
+    }
+    .comment-item {
+      font-size: 0.8rem;
+      border-bottom: 1px dashed #e5e7eb;
+      padding: 0.25rem 0;
+    }
+    .comment-item:last-child {
+      border-bottom: none;
+    }
+    .comment-author {
+      font-weight: 600;
+      margin-right: 0.3rem;
+    }
+    .comment-text {
+      color: #374151;
+    }
+    .no-comments {
+      font-size: 0.78rem;
+      color: #9ca3af;
+      margin-bottom: 0.4rem;
+    }
+    .comment-form {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.3rem;
+      margin-top: 0.2rem;
+    }
+    .comment-form input {
+      flex: 1;
+      min-width: 120px;
+      padding: 0.35rem 0.5rem;
+      border-radius: 0.6rem;
+      border: 1px solid #d1d5db;
+      font-size: 0.78rem;
+    }
+    .comment-form input:focus {
+      outline: none;
+      border-color: #6366f1;
+      box-shadow: 0 0 0 1px rgba(99, 102, 241, 0.3);
+    }
+    .comment-form button {
+      border: none;
+      border-radius: 999px;
+      padding: 0.35rem 0.8rem;
+      font-size: 0.78rem;
+      cursor: pointer;
+      background: #6366f1;
+      color: white;
+    }
+
+    /* ===== PAGINATION ===== */
+    .pagination {
+      margin-top: 1rem;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      font-size: 0.85rem;
+      color: #4b5563;
+    }
+    .page-btn {
+      border: none;
+      border-radius: 999px;
+      padding: 0.35rem 0.8rem;
+      cursor: pointer;
+      background: #e5e7eb;
+    }
+    .page-btn:hover:not(:disabled) {
+      background: #d1d5db;
+    }
+    .page-btn:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+    .page-info {
+      padding: 0.3rem 0.6rem;
+    }
+
+    /* ===== FOOTER ===== */
+    footer {
+      background: #f3f4f6;
+      border-top: 1px solid #e5e7eb;
+      padding: 1rem 0;
+      text-align: center;
+      font-size: 0.85rem;
+      color: #6b7280;
+    }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 900px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+    }
+    @media (max-width: 600px) {
+      .header-inner {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.5rem;
+      }
+      nav a {
+        margin-left: 0;
+        margin-right: 0.4rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- LOGIN PAGE (FIRST SCREEN) -->
+  <div id="loginPage" class="login-wrapper">
+    <div class="container">
+      <section class="card login-card">
+        <h1 class="login-title">Admin Login</h1>
+        <p class="login-subtitle">
+          Login to manage blog posts (add, edit, delete).  
+          This is a front-end demo login.
+        </p>
+        <form id="loginForm">
+          <div class="login-form-group">
+            <label for="username">Username</label>
+            <input id="username" type="text" required />
+          </div>
+          <div class="login-form-group">
+            <label for="password">Password</label>
+            <input id="password" type="password" required />
+          </div>
+          <button type="submit" class="btn-login">Login</button>
+        </form>
+        <p class="login-hint">
+          Hint: username <strong>admin</strong>, password <strong>admin123</strong>
+        </p>
+        <p id="loginError" class="error-text"></p>
+      </section>
+    </div>
+  </div>
+
+  <!-- BLOG APP (HIDDEN UNTIL LOGIN) -->
+  <div id="blogApp" style="display:none;">
+    <!-- HEADER -->
+    <header>
+      <div class="container header-inner">
+        <div class="logo">My<span>Blog</span></div>
+        <nav>
+          <a href="#home" class="active">Home</a>
+          <a href="#newpost">New Post</a>
+          <a href="#about">About</a>
+        </nav>
+      </div>
+    </header>
+
+    <!-- MAIN -->
+    <main class="container">
+      <div class="layout">
+        <!-- LEFT: POSTS -->
+        <section class="card" id="home">
+          <h2>Blog Posts</h2>
+
+          <div class="controls">
+            <input
+              type="text"
+              id="searchInput"
+              placeholder="Search posts..."
+            />
+            <select id="categoryFilter">
+              <option value="all">All categories</option>
+            </select>
+          </div>
+
+          <div id="postsList" class="posts-list">
+            <!-- Posts come from JS -->
+          </div>
+
+          <div id="pagination" class="pagination">
+            <!-- Pagination buttons from JS -->
+          </div>
+        </section>
+
+        <!-- RIGHT: NEW POST + ABOUT -->
+        <section class="sidebar">
+          <div class="card" id="newpost">
+            <h2>Add New Post</h2>
+            <form id="postForm">
+              <div class="form-group">
+                <label for="titleInput">Title</label>
+                <input id="titleInput" type="text" required />
+              </div>
+              <div class="form-group">
+                <label for="categoryInput">Category</label>
+                <input id="categoryInput" type="text" placeholder="e.g. Web Development" required />
+              </div>
+              <div class="form-group">
+                <label for="tagsInput">Tags (comma separated)</label>
+                <input id="tagsInput" type="text" placeholder="html, css, javascript" />
+              </div>
+              <div class="form-group">
+                <label for="contentInput">Content</label>
+                <textarea id="contentInput" rows="5" required></textarea>
+              </div>
+              <button type="submit" class="btn-primary" id="submitBtn">Save Post</button>
+            </form>
+          </div>
+
+          <div class="card" id="about">
+            <h2>About This Blog</h2>
+            <p>
+              This is a simple blog built with only HTML, CSS, and JavaScript.
+            </p>
+            <p>
+              Posts are stored in your browser using <strong>localStorage</strong>.
+              When you refresh the page, your posts remain.
+            </p>
+            <ul>
+              <li>Admin can add, edit, delete posts.</li>
+              <li>Users (after login) can like posts and add comments.</li>
+              <li>Search by title, content or tags.</li>
+              <li>Filter by category with pagination.</li>
+            </ul>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- FOOTER -->
+    <footer>
+      &copy; <span id="year"></span> MyBlog. All rights reserved.
+    </footer>
+  </div>
+
+  <!-- SCRIPT -->
+  <script>
+    (function () {
+      const STORAGE_KEY = "simpleBlogPosts_v1";
+      const ADMIN_USERNAME = "admin";
+      const ADMIN_PASSWORD = "admin123";
+      const PAGE_SIZE = 5;
+
+      const defaultPosts = [
+        {
+          id: 1,
+          title: "Welcome to My Blog",
+          content:
+            "This is a demo post. You can add your own posts using the form on the right. Everything is stored in your browser using localStorage.",
+          category: "General",
+          tags: ["welcome", "demo"],
+          createdAt: "2025-11-25",
+          likes: 2,
+          comments: [
+            {
+              name: "Admin",
+              text: "Thanks for visiting the blog!",
+              createdAt: "2025-11-26T10:00:00Z"
+            }
+          ]
+        },
+        {
+          id: 2,
+          title: "Why I Built This Project",
+          content:
+            "This small blog project was created as a capstone to practice HTML, CSS, and JavaScript. It shows how to render posts dynamically and use localStorage as a simple data store.",
+          category: "Web Development",
+          tags: ["project", "javascript"],
+          createdAt: "2025-11-26",
+          likes: 5,
+          comments: []
+        }
+      ];
+
+      function normalizePosts(posts) {
+        return posts.map((p) => ({
+          ...p,
+          likes: typeof p.likes === "number" ? p.likes : 0,
+          comments: Array.isArray(p.comments) ? p.comments : []
+        }));
+      }
+
+      function loadPosts() {
+        const stored = localStorage.getItem(STORAGE_KEY);
+        if (!stored) {
+          const normalized = normalizePosts(defaultPosts);
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(normalized));
+          return normalized;
+        }
+        try {
+          const parsed = JSON.parse(stored);
+          if (!Array.isArray(parsed)) throw new Error("Invalid");
+          return normalizePosts(parsed);
+        } catch (e) {
+          console.error("Error reading posts, resetting.", e);
+          const normalized = normalizePosts(defaultPosts);
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(normalized));
+          return normalized;
+        }
+      }
+
+      function savePosts(posts) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(posts));
+      }
+
+      function getNextId(posts) {
+        if (posts.length === 0) return 1;
+        return Math.max(...posts.map((p) => p.id)) + 1;
+      }
+
+      const yearEl = document.getElementById("year");
+      yearEl.textContent = new Date().getFullYear();
+
+      const loginPage = document.getElementById("loginPage");
+      const blogApp = document.getElementById("blogApp");
+      const loginForm = document.getElementById("loginForm");
+      const usernameInput = document.getElementById("username");
+      const passwordInput = document.getElementById("password");
+      const loginError = document.getElementById("loginError");
+
+      const postsListEl = document.getElementById("postsList");
+      const paginationEl = document.getElementById("pagination");
+      const searchInput = document.getElementById("searchInput");
+      const categoryFilter = document.getElementById("categoryFilter");
+      const postForm = document.getElementById("postForm");
+      const titleInput = document.getElementById("titleInput");
+      const categoryInput = document.getElementById("categoryInput");
+      const tagsInput = document.getElementById("tagsInput");
+      const contentInput = document.getElementById("contentInput");
+      const submitBtn = document.getElementById("submitBtn");
+
+      let posts = loadPosts();
+      let filteredPosts = [...posts];
+      let editingPostId = null;
+      let currentPage = 1;
+      let lastOpenedCommentsId = null;
+
+      // ❗ Always start as not logged in
+      let isAdmin = false;
+
+      function showBlogApp() {
+        loginPage.style.display = "none";
+        blogApp.style.display = "block";
+      }
+
+      function showLoginPage() {
+        blogApp.style.display = "none";
+        loginPage.style.display = "flex";
+      }
+
+      // build category dropdown
+      function buildCategories() {
+        const cats = Array.from(new Set(posts.map((p) => p.category))).sort();
+        categoryFilter.innerHTML = '<option value="all">All categories</option>';
+        cats.forEach((cat) => {
+          const option = document.createElement("option");
+          option.value = cat;
+          option.textContent = cat;
+          categoryFilter.appendChild(option);
+        });
+      }
+
+      // render posts for current page
+      function renderPosts(list) {
+        if (!list.length) {
+          postsListEl.innerHTML = "<p>No posts found.</p>";
+          return;
+        }
+
+        postsListEl.innerHTML = list
+          .map((post) => {
+            const dateStr = new Date(post.createdAt).toLocaleDateString();
+            const excerpt =
+              post.content.length > 150
+                ? post.content.slice(0, 150) + "..."
+                : post.content;
+            const tags = post.tags || [];
+            const likes = post.likes || 0;
+            const comments = Array.isArray(post.comments) ? post.comments : [];
+            const commentsOpenClass =
+              lastOpenedCommentsId === post.id ? " open" : "";
+
+            const adminButtons = isAdmin
+              ? `
+                <button class="btn-edit" data-id="${post.id}">Edit</button>
+                <button class="btn-delete" data-id="${post.id}">Delete</button>
+              `
+              : "";
+
+            return `
+              <article class="post-card">
+                <div class="post-header">
+                  <div>
+                    <div class="post-title">${post.title}</div>
+                    <div class="post-meta">${dateStr} • ${post.category}</div>
+                  </div>
+                  <div class="post-actions">
+                    ${adminButtons}
+                    <button class="btn-comment" data-id="${post.id}">Comment</button>
+                  </div>
+                </div>
+                <p class="post-excerpt">${excerpt}</p>
+                ${
+                  tags.length
+                    ? `<div class="tags">
+                        ${tags.map((t) => `<span class="tag-pill">#${t}</span>`).join(" ")}
+                       </div>`
+                    : ""
+                }
+                <div class="post-footer">
+                  <button class="btn-like" data-id="${post.id}">❤️ ${likes} Likes</button>
+                  <span>${comments.length} comment${comments.length === 1 ? "" : "s"}</span>
+                </div>
+                <div class="comments-section${commentsOpenClass}" data-id="${post.id}">
+                  <div class="comments-title">Comments</div>
+                  ${
+                    comments.length
+                      ? `<ul class="comments-list">
+                          ${comments
+                            .map(
+                              (c) => `
+                              <li class="comment-item">
+                                <span class="comment-author">${c.name || "Anonymous"}:</span>
+                                <span class="comment-text">${c.text}</span>
+                              </li>`
+                            )
+                            .join("")}
+                        </ul>`
+                      : `<p class="no-comments">No comments yet. Be the first to comment.</p>`
+                  }
+                  <form class="comment-form" data-id="${post.id}">
+                    <input type="text" name="name" placeholder="Your name (optional)" />
+                    <input type="text" name="text" placeholder="Add a comment..." required />
+                    <button type="submit">Post</button>
+                  </form>
+                </div>
+              </article>
+            `;
+          })
+          .join("");
+      }
+
+      function renderPagination(totalPages) {
+        if (totalPages <= 1) {
+          paginationEl.innerHTML = "";
+          return;
+        }
+        let html = `
+          <button class="page-btn" data-page="prev" ${currentPage === 1 ? "disabled" : ""}>Prev</button>
+          <span class="page-info">Page ${currentPage} of ${totalPages}</span>
+          <button class="page-btn" data-page="next" ${currentPage === totalPages ? "disabled" : ""}>Next</button>
+        `;
+        paginationEl.innerHTML = html;
+      }
+
+      function renderPage() {
+        const totalPages = Math.max(1, Math.ceil(filteredPosts.length / PAGE_SIZE));
+        if (currentPage > totalPages) currentPage = totalPages;
+        const start = (currentPage - 1) * PAGE_SIZE;
+        const pageItems = filteredPosts.slice(start, start + PAGE_SIZE);
+        renderPosts(pageItems);
+        renderPagination(totalPages);
+      }
+
+      function applyFilters() {
+        const search = searchInput.value.trim().toLowerCase();
+        const cat = categoryFilter.value;
+
+        filteredPosts = posts.filter((post) => {
+          const matchesCategory = cat === "all" || post.category === cat;
+          const fullText =
+            (post.title + " " + post.content + " " + (post.tags || []).join(" "))
+              .toLowerCase();
+          const matchesSearch = fullText.includes(search);
+          return matchesCategory && matchesSearch;
+        });
+
+        currentPage = 1;
+        renderPage();
+      }
+
+      function initBlogUI() {
+        buildCategories();
+        applyFilters();
+      }
+
+      // LOGIN HANDLER
+      loginForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        const username = usernameInput.value.trim();
+        const password = passwordInput.value.trim();
+
+        if (username === ADMIN_USERNAME && password === ADMIN_PASSWORD) {
+          isAdmin = true;
+          loginError.textContent = "";
+          showBlogApp();
+          initBlogUI();
+        } else {
+          loginError.textContent = "Invalid username or password.";
+        }
+      });
+
+      // Search & filter events
+      searchInput.addEventListener("input", applyFilters);
+      categoryFilter.addEventListener("change", applyFilters);
+
+      // handle new / edit post (admin only)
+      postForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+
+        if (!isAdmin) {
+          alert("Only admin can add or update posts.");
+          return;
+        }
+
+        const title = titleInput.value.trim();
+        const category = categoryInput.value.trim();
+        const content = contentInput.value.trim();
+        const tags =
+          tagsInput.value
+            .split(",")
+            .map((t) => t.trim())
+            .filter(Boolean) || [];
+
+        if (!title || !category || !content) {
+          alert("Please fill in title, category and content.");
+          return;
+        }
+
+        if (editingPostId !== null) {
+          // UPDATE EXISTING POST
+          posts = posts.map((p) => {
+            if (p.id === editingPostId) {
+              return {
+                ...p,
+                title,
+                category,
+                content,
+                tags
+              };
+            }
+            return p;
+          });
+
+          savePosts(posts);
+          buildCategories();
+          applyFilters();
+          postForm.reset();
+          editingPostId = null;
+          submitBtn.textContent = "Save Post";
+          alert("Post updated successfully!");
+        } else {
+          // CREATE NEW POST
+          const newPost = {
+            id: getNextId(posts),
+            title,
+            category,
+            content,
+            tags,
+            createdAt: new Date().toISOString().slice(0, 10),
+            likes: 0,
+            comments: []
+          };
+
+          posts.unshift(newPost);
+          savePosts(posts);
+          buildCategories();
+          applyFilters();
+          postForm.reset();
+          alert("Post added successfully!");
+        }
+      });
+
+      // handle edit + delete + like + comment button clicks
+      postsListEl.addEventListener("click", function (e) {
+        const deleteBtn = e.target.closest(".btn-delete");
+        const editBtn = e.target.closest(".btn-edit");
+        const likeBtn = e.target.closest(".btn-like");
+        const commentBtn = e.target.closest(".btn-comment");
+
+        // DELETE
+        if (deleteBtn) {
+          if (!isAdmin) {
+            alert("Only admin can delete posts.");
+            return;
+          }
+          const id = Number(deleteBtn.dataset.id);
+          const sure = confirm("Do you really want to delete this post?");
+          if (!sure) return;
+
+          posts = posts.filter((p) => p.id !== id);
+          savePosts(posts);
+          buildCategories();
+          applyFilters();
+          return;
+        }
+
+        // EDIT
+        if (editBtn) {
+          if (!isAdmin) {
+            alert("Only admin can edit posts.");
+            return;
+          }
+          const id = Number(editBtn.dataset.id);
+          const postToEdit = posts.find((p) => p.id === id);
+          if (!postToEdit) return;
+
+          editingPostId = id;
+          titleInput.value = postToEdit.title;
+          categoryInput.value = postToEdit.category;
+          tagsInput.value = (postToEdit.tags || []).join(", ");
+          contentInput.value = postToEdit.content;
+          submitBtn.textContent = "Update Post";
+
+          window.scrollTo({
+            top: document.getElementById("newpost").offsetTop - 80,
+            behavior: "smooth"
+          });
+          return;
+        }
+
+        // LIKE (everyone can like)
+        if (likeBtn) {
+          const id = Number(likeBtn.dataset.id);
+          const post = posts.find((p) => p.id === id);
+          if (!post) return;
+
+          post.likes = (post.likes || 0) + 1;
+          savePosts(posts);
+          renderPage();
+          return;
+        }
+
+        // COMMENT BUTTON -> toggle comments section
+        if (commentBtn) {
+          const id = Number(commentBtn.dataset.id);
+          const section = postsListEl.querySelector(
+            '.comments-section[data-id="' + id + '"]'
+          );
+          if (section) {
+            section.classList.toggle("open");
+            lastOpenedCommentsId = section.classList.contains("open") ? id : null;
+            if (section.classList.contains("open")) {
+              const rect = section.getBoundingClientRect();
+              const offset = window.scrollY + rect.top - 80;
+              window.scrollTo({ top: offset, behavior: "smooth" });
+            }
+          }
+          return;
+        }
+      });
+
+      // handle comment submit (everyone can comment)
+      postsListEl.addEventListener("submit", function (e) {
+        if (!e.target.matches(".comment-form")) return;
+        e.preventDefault();
+
+        const form = e.target;
+        const id = Number(form.dataset.id);
+        const name = form.elements["name"].value.trim();
+        const text = form.elements["text"].value.trim();
+        if (!text) return;
+
+        const post = posts.find((p) => p.id === id);
+        if (!post) return;
+
+        if (!Array.isArray(post.comments)) post.comments = [];
+
+        post.comments.push({
+          name: name || "Anonymous",
+          text,
+          createdAt: new Date().toISOString()
+        });
+
+        savePosts(posts);
+        form.reset();
+        lastOpenedCommentsId = id;
+        renderPage();
+      });
+
+      // pagination button clicks
+      paginationEl.addEventListener("click", function (e) {
+        const btn = e.target.closest(".page-btn");
+        if (!btn) return;
+        const action = btn.dataset.page;
+        const totalPages = Math.max(1, Math.ceil(filteredPosts.length / PAGE_SIZE));
+
+        if (action === "prev" && currentPage > 1) {
+          currentPage--;
+          renderPage();
+        } else if (action === "next" && currentPage < totalPages) {
+          currentPage++;
+          renderPage();
+        }
+      });
+
+      // INITIAL: always show login first
+      showLoginPage();
+    })();
+  </script>
+</body>
+</html>
